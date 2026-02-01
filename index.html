@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>事业神兽生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .input-container {
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result img {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 15px;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .beast-name {
+            color: #667eea;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .feature-content {
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        .blessing-content {
+            color: #764ba2;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            padding: 0 10px;
+        }
+
+        .divider {
+            margin: 20px 0;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .hint {
+            color: #999;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .examples {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .examples p {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .example-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            color: #666;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tag:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #f0f0f0;
+            color: #666;
+            margin-top: 15px;
+        }
+
+        .reset-btn:hover {
+            background: #e0e0e0;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>事业神兽生成器</h1>
+        <p class="subtitle">输入你的愿望，发现你的事业神兽</p>
+
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="输入关键词，如：激情、暴富、智慧...">
+        </div>
+
+        <button onclick="generateBeast()">召唤神兽</button>
+
+        <div class="result" id="result">
+            <div id="resultContent"></div>
+            <div class="divider"></div>
+            <p class="hint">👆 长按图片保存，写下你的祝福</p>
+            <button class="reset-btn" onclick="reset()">再试一次</button>
+        </div>
+
+        <div class="examples">
+            <p>试试这些关键词：</p>
+            <div class="example-tags">
+                <span class="tag" onclick="quickInput('激情')">激情</span>
+                <span class="tag" onclick="quickInput('暴富')">暴富</span>
+                <span class="tag" onclick="quickInput('智慧')">智慧</span>
+                <span class="tag" onclick="quickInput('坚持')">坚持</span>
+                <span class="tag" onclick="quickInput('团结')">团结</span>
+                <span class="tag" onclick="quickInput('效率')">效率</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 神兽数据库
+        const beastDatabase = {
+            "赤骥": {
+                keywords: ["激情", "突破", "勇敢", "热血", "燃", "敢", "冲", "奋斗"],
+                imageUrl: "https://s.coze.cn/image/HoWKT7OGw8o/",
+                description: "天马踏火，赤焰燃烧胸中热血，如利刃刺破长空，勇者无惧"
+            },
+            "盗骊": {
+                keywords: ["沉稳", "重任", "坚持", "靠谱", "稳", "担", "重", "任"],
+                imageUrl: "https://s.coze.cn/image/iePPwEB7PWg/",
+                description: "黑马踏夜，千钧重担压不垮脊梁，静水流深，金石之志"
+            },
+            "白义": {
+                keywords: ["敏捷", "效率", "快", "执行力", "速", "快", "行", "动"],
+                imageUrl: "https://s.coze.cn/image/FXvH2IYoCJw/",
+                description: "白马追风，一日千里电光火石，雷厉风行，使命必达"
+            },
+            "逾轮": {
+                keywords: ["远见", "智慧", "宏观", "策略", "智", "谋", "略", "远"],
+                imageUrl: "https://s.coze.cn/image/sqXUeyV4U-0/",
+                description: "青骅通灵，星火点亮前程，慧眼如炬，洞见千里"
+            },
+            "山子": {
+                keywords: ["坚韧", "生机", "治愈", "成长", "坚", "生", "治", "长"],
+                imageUrl: "https://s.coze.cn/image/iPMfgONOcPI/",
+                description: "褐马根深大地，藤蔓编织生机，百折不挠，春暖花开"
+            },
+            "渠黄": {
+                keywords: ["财富", "收获", "业绩", "结果", "财", "收", "绩", "果"],
+                imageUrl: "https://s.coze.cn/image/KmsWUryGZ_k/",
+                description: "黄骅如金，稻穗摇曳收获，财富如潮，硕果累累"
+            },
+            "华骝": {
+                keywords: ["人脉", "团结", "合作", "沟通", "友", "团", "合", "联"],
+                imageUrl: "https://s.coze.cn/image/XwMPqsvZEn4/",
+                description: "华骝聚首，万马奔腾同心，和合共生，携手共赢"
+            },
+            "绿耳": {
+                keywords: ["信息", "灵活", "变通", "情报", "信", "灵", "变", "通"],
+                imageUrl: "https://s.coze.cn/image/44yU9gFeY2w/",
+                description: "翠耳通灵，风声入耳成谋，应运而生，万变不离其宗"
+            }
+        };
+
+        const blessingTemplates = {
+            "赤骥": [
+                (word) => `以${word}之心，燃赤骥之火，事业乘风破浪！`,
+                (word) => `心怀${word}，如赤骥奔腾，勇创事业新高！`,
+                (word) => `${word}在胸，赤骥踏火而来，事业必有突破！`
+            ],
+            "盗骊": [
+                (word) => `秉持${word}之道，如盗骊负重致远，事业稳扎稳打！`,
+                (word) => `${word}为盾，盗骊护航，事业稳步前行！`,
+                (word) => `以${word}为本，盗骊之力托举，事业基石坚若磐石！`
+            ],
+            "白义": [
+                (word) => `以${word}为锋，白义追风逐电，事业一日千里！`,
+                (word) => `${word}在身，白义奔腾，事业效率倍增！`,
+                (word) => `${word}如火，白义出击，事业雷厉风行！`
+            ],
+            "逾轮": [
+                (word) => `以${word}为眼，逾轮洞见先机，事业步步为营！`,
+                (word) => `${word}在心，逾轮指引，事业格局大开！`,
+                (word) => `凭${word}之智，逾轮千里决胜，事业运筹帷幄！`
+            ],
+            "山子": [
+                (word) => `以${word}为根，山子生生不息，事业蓬勃生长！`,
+                (word) => `${word}如山，山子相伴，事业百折不挠！`,
+                (word) => `怀${word}之心，山子治愈前行，事业春暖花开！`
+            ],
+            "渠黄": [
+                (word) => `以${word}为源，渠黄收获满满，事业硕果累累！`,
+                (word) => `${word}在握，渠黄开道，事业财富滚滚！`,
+                (word) => `以${word}为翼，渠黄腾飞，事业业绩辉煌！`
+            ],
+            "华骝": [
+                (word) => `以${word}为桥，华骝群英荟萃，事业携手共赢！`,
+                (word) => `${word}为心，华骝聚力，事业和合共生！`,
+                (word) => `凭${word}之力，华骝并肩，事业共创辉煌！`
+            ],
+            "绿耳": [
+                (word) => `以${word}为讯，绿耳灵动应变，事业先机尽握！`,
+                (word) => `${word}在耳，绿耳通达，事业万变不离其宗！`,
+                (word) => `持${word}之智，绿耳洞察，事业从容应变！`
+            ]
+        };
+
+        function matchBeast(userWord) {
+            let maxScore = 0;
+            let bestBeast = null;
+
+            for (const [beastName, data] of Object.entries(beastDatabase)) {
+                let score = 0;
+                for (const keyword of data.keywords) {
+                    if (userWord.includes(keyword)) {
+                        score++;
+                    }
+                }
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestBeast = beastName;
+                }
+            }
+
+            // 如果没有匹配到，随机选择一个
+            if (!bestBeast) {
+                const beastNames = Object.keys(beastDatabase);
+                bestBeast = beastNames[Math.floor(Math.random() * beastNames.length)];
+            }
+
+            return bestBeast;
+        }
+
+        function generateBlessing(beastName, userWord) {
+            const templates = blessingTemplates[beastName];
+            const template = templates[Math.floor(Math.random() * templates.length)];
+            return template(userWord);
+        }
+
+        function generateBeast() {
+            const userInput = document.getElementById('userInput').value.trim();
+            if (!userInput) {
+                alert('请输入关键词！');
+                return;
+            }
+
+            const beastName = matchBeast(userInput);
+            const beastData = beastDatabase[beastName];
+            const blessing = generateBlessing(beastName, userInput);
+
+            const resultContent = `
+                <img src="${beastData.imageUrl}" alt="神兽图">
+                <div class="beast-name">${beastName}·天骥种</div>
+
+                <div class="feature-title">【神话特征】</div>
+                <div class="feature-content">${beastData.description}</div>
+
+                <div class="feature-title">【事业签文】</div>
+                <div class="blessing-content">${blessing}</div>
+            `;
+
+            document.getElementById('resultContent').innerHTML = resultContent;
+            document.getElementById('result').classList.add('show');
+
+            // 隐藏输入区域
+            document.querySelector('.input-container').style.display = 'none';
+            document.querySelector('button').style.display = 'none';
+            document.querySelector('.examples').style.display = 'none';
+        }
+
+        function reset() {
+            document.getElementById('result').classList.remove('show');
+            document.getElementById('userInput').value = '';
+            document.querySelector('.input-container').style.display = 'block';
+            document.querySelector('button').style.display = 'block';
+            document.querySelector('.examples').style.display = 'block';
+        }
+
+        function quickInput(word) {
+            document.getElementById('userInput').value = word;
+        }
+
+        // 回车键触发
+        document.getElementById('userInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateBeast();
+            }
+        });
+    </script>
+</body>
+</html>
